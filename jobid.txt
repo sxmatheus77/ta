@@ -1,0 +1,117 @@
+local CoreGui = game:GetService("CoreGui")
+local TeleportService = game:GetService("TeleportService")
+
+-- Tela principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = CoreGui
+
+-- Botão rosa (menu)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 40, 0, 40)
+ToggleButton.Position = UDim2.new(0, 20, 0, 200)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+ToggleButton.Text = "≡"
+ToggleButton.TextScaled = true
+ToggleButton.TextColor3 = Color3.new(1,1,1)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.Parent = ScreenGui
+
+-- Drag do botão rosa
+local dragging, dragInput, dragStart, startPos
+ToggleButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = ToggleButton.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+ToggleButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        ToggleButton.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- Frame da GUI
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 300, 0, 150)
+Frame.Position = UDim2.new(0.5, -150, 0.5, -75)
+Frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Frame.Visible = false
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0,8)
+UICorner.Parent = Frame
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -20, 0, 30)
+Title.Position = UDim2.new(0, 10, 0, 5)
+Title.Text = "Job ID"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.new(1,1,1)
+Title.BackgroundTransparency = 1
+Title.TextXAlignment = Enum.TextXAlignment.Center
+Title.Parent = Frame
+
+-- Caixa de texto
+local InputBox = Instance.new("TextBox")
+InputBox.Size = UDim2.new(1, -40, 0, 40)
+InputBox.Position = UDim2.new(0, 20, 0, 50)
+InputBox.PlaceholderText = "Cole o Job ID aqui"
+InputBox.Text = ""
+InputBox.ClearTextOnFocus = false
+InputBox.TextColor3 = Color3.new(1,1,1)
+InputBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+InputBox.Font = Enum.Font.Gotham
+InputBox.TextSize = 18
+InputBox.ClipsDescendants = true
+InputBox.Parent = Frame
+
+local BoxCorner = Instance.new("UICorner")
+BoxCorner.CornerRadius = UDim.new(0,6)
+BoxCorner.Parent = InputBox
+
+-- Botão VAI
+local GoButton = Instance.new("TextButton")
+GoButton.Size = UDim2.new(0, 100, 0, 35)
+GoButton.Position = UDim2.new(0.5, -50, 1, -50)
+GoButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+GoButton.Text = "VAI"
+GoButton.TextScaled = true
+GoButton.TextColor3 = Color3.new(1,1,1)
+GoButton.Font = Enum.Font.GothamBold
+GoButton.Parent = Frame
+
+local GoCorner = Instance.new("UICorner")
+GoCorner.CornerRadius = UDim.new(0,6)
+GoCorner.Parent = GoButton
+
+-- Toggle do menu
+ToggleButton.MouseButton1Click:Connect(function()
+    Frame.Visible = not Frame.Visible
+end)
+
+-- Teleportar
+GoButton.MouseButton1Click:Connect(function()
+    local jobId = InputBox.Text
+    if jobId ~= "" then
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, jobId, game.Players.LocalPlayer)
+    end
+end)
